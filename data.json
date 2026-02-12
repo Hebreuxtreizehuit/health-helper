@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "updatedAt": "2026-02-12",
+  "symptoms": [
+    { "id":"fever", "en":"Fever", "fr":"Fièvre", "hint_en":"Feeling hot or measured high temperature", "hint_fr":"Sensation de chaleur ou température élevée" },
+    { "id":"cough", "en":"Cough", "fr":"Toux", "hint_en":"Dry or wet cough", "hint_fr":"Toux sèche ou grasse" },
+    { "id":"sore_throat", "en":"Sore throat", "fr":"Mal de gorge", "hint_en":"Pain when swallowing", "hint_fr":"Douleur en avalant" },
+    { "id":"headache", "en":"Headache", "fr":"Mal de tête", "hint_en":"Moderate or strong", "hint_fr":"Modéré ou fort" },
+    { "id":"diarrhea", "en":"Diarrhea", "fr":"Diarrhée", "hint_en":"Loose stools", "hint_fr":"Selles liquides" },
+    { "id":"vomiting", "en":"Vomiting", "fr":"Vomissements", "hint_en":"Throwing up", "hint_fr":"Rejets" },
+    { "id":"abdominal_pain", "en":"Belly pain", "fr":"Douleur abdominale", "hint_en":"Stomach or lower belly pain", "hint_fr":"Douleur ventre/abdomen" },
+    { "id":"chest_pain", "en":"Chest pain", "fr":"Douleur thoracique", "hint_en":"Pressure/tightness/pain", "hint_fr":"Oppression/serrement/douleur" },
+    { "id":"breath_short", "en":"Shortness of breath", "fr":"Essoufflement", "hint_en":"Hard to breathe", "hint_fr":"Difficulté à respirer" },
+    { "id":"rash", "en":"Rash", "fr":"Éruption cutanée", "hint_en":"New skin rash", "hint_fr":"Nouvelle éruption" },
+    { "id":"joint_pain", "en":"Joint pain", "fr":"Douleurs articulaires", "hint_en":"Aches in joints", "hint_fr":"Douleurs des articulations" },
+    { "id":"fatigue", "en":"Severe fatigue", "fr":"Fatigue importante", "hint_en":"Extreme tiredness", "hint_fr":"Épuisement" },
+    { "id":"urination_pain", "en":"Pain when urinating", "fr":"Douleur en urinant", "hint_en":"Burning/pain", "hint_fr":"Brûlure/douleur" }
+  ],
+  "dangers": [
+    { "id":"cannot_breathe", "en":"Severe trouble breathing", "fr":"Grande difficulté à respirer" },
+    { "id":"blue_lips", "en":"Blue lips/face", "fr":"Lèvres/visage bleus" },
+    { "id":"seizure", "en":"Seizure / convulsions", "fr":"Convulsions" },
+    { "id":"fainting", "en":"Fainting / not waking up", "fr":"Évanouissement / ne se réveille pas" },
+    { "id":"heavy_bleeding", "en":"Heavy bleeding", "fr":"Saignement important" },
+    { "id":"severe_chest_pain", "en":"Severe chest pain", "fr":"Douleur thoracique sévère" },
+    { "id":"stiff_neck_confusion", "en":"Confusion + stiff neck", "fr":"Confusion + nuque raide" },
+    { "id":"infant_not_drinking", "en":"Infant not feeding/drinking", "fr":"Bébé ne boit/ne tète pas" }
+  ],
+  "conditions": [
+    {
+      "id":"resp_infection",
+      "en":"Common respiratory infection (cold/flu-like illness)",
+      "fr":"Infection respiratoire courante (rhume/grippe)",
+      "when": { "any":["cough","sore_throat"], "optional":["fever","headache","fatigue"] },
+      "notes_en":["Rest and fluids. Seek care if breathing gets worse or fever persists."],
+      "notes_fr":["Repos et hydratation. Consultez si l’essoufflement augmente ou si la fièvre persiste."]
+    },
+    {
+      "id":"gastro",
+      "en":"Gastroenteritis / stomach infection",
+      "fr":"Gastro-entérite / infection digestive",
+      "when": { "any":["diarrhea","vomiting","abdominal_pain"], "optional":["fever","fatigue"] },
+      "notes_en":["Focus on safe hydration. Seek care if signs of dehydration or blood in stool."],
+      "notes_fr":["Priorité à l’hydratation. Consultez si signes de déshydratation ou sang dans les selles."]
+    },
+    {
+      "id":"uti",
+      "en":"Urinary tract infection (possible)",
+      "fr":"Infection urinaire (possible)",
+      "when": { "any":["urination_pain"], "optional":["fever","abdominal_pain"] },
+      "notes_en":["UTIs may need clinician evaluation, especially with fever or pregnancy."],
+      "notes_fr":["Souvent une évaluation clinique est nécessaire, surtout avec fièvre ou grossesse."]
+    },
+    {
+      "id":"malaria_like",
+      "en":"Fever illness needing testing (e.g., malaria where common)",
+      "fr":"Fièvre nécessitant un test (ex. paludisme en zone endémique)",
+      "when": { "all":["fever","fatigue"], "optional":["headache","joint_pain","vomiting"] },
+      "notes_en":["Fever + weakness may need testing. Seek care promptly if in a malaria area."],
+      "notes_fr":["Fièvre + faiblesse : test conseillé. Consultez rapidement en zone palustre."]
+    },
+    {
+      "id":"skin_allergy",
+      "en":"Allergic reaction / skin condition (possible)",
+      "fr":"Réaction allergique / problème cutané (possible)",
+      "when": { "any":["rash"], "optional":["fever"] },
+      "notes_en":["If swelling of face or breathing trouble: emergency."],
+      "notes_fr":["Si gonflement du visage ou difficulté respiratoire : urgence."]
+    }
+  ]
+}

@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0f14" />
+  <title>Health Helper (Offline)</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <style>
+    :root{
+      --bg:#0b0f14; --panel:#101723; --panel2:#0e1520;
+      --text:#e7eef7; --muted:#9fb0c2; --line:#233246;
+      --accent:#4aa3ff; --danger:#ff5b6e; --ok:#35d07f; --warn:#ffbf3c;
+      --shadow: 0 12px 28px rgba(0,0,0,.35);
+      --radius: 16px;
+      font-synthesis-weight: none;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 30% -10%, rgba(74,163,255,.18), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(53,208,127,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{ padding:16px 16px 0; max-width: 980px; margin: 0 auto; }
+    .topbar{ display:flex; gap:10px; align-items:center; justify-content:space-between; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:700; }
+    .badge{
+      font-size:12px; color:var(--muted);
+      border:1px solid var(--line); padding:4px 8px; border-radius:999px;
+      background: rgba(255,255,255,.03);
+    }
+    .btn{
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition: transform .05s ease;
+      user-select:none;
+    }
+    .btn:active{ transform: scale(.98); }
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(74,163,255,.35), rgba(74,163,255,.12));
+      border-color: rgba(74,163,255,.6);
+
+      font-size: 16px;
+      font-weight: 600;
+      padding: 14px 18px;
+      box-shadow: 0 0 12px rgba(74,163,255,.35);
+    }
+    .btn.danger{
+      background: linear-gradient(180deg, rgba(255,91,110,.28), rgba(255,91,110,.10));
+      border-color: rgba(255,91,110,.55);
+    }
+    main{ padding: 14px 16px 30px; max-width: 980px; margin: 0 auto; }
+    .grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    h1{ font-size: 18px; margin: 10px 0 0; }
+    p{ color: var(--muted); margin: 8px 0; line-height: 1.4; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .field{ width:100%; display:grid; gap:8px; margin-top:10px; }
+    label{ color: var(--muted); font-size: 13px; }
+    select,input[type="number"]{
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      outline: none;
+      width:100%;
+      font-size: 15px;
+    }
+    .symptoms{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width:520px){ .symptoms{ grid-template-columns:1fr; } }
+    .pill{
+      display:flex; align-items:flex-start; gap:10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      cursor:pointer;
+      user-select:none;
+    }
+    .pill input{ margin-top:3px; transform: scale(1.15); }
+    .pill b{ font-size: 14px; display:block; }
+    .pill span{ font-size: 12px; color: var(--muted); display:block; margin-top:2px; }
+    .divider{ height:1px; background: var(--line); margin: 12px 0; }
+    .result h2{ margin: 0 0 6px; font-size: 16px; }
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size: 12px;
+      margin: 4px 6px 0 0;
+    }
+    .tag.ok{ border-color: rgba(53,208,127,.55); color: rgba(53,208,127,.95); }
+    .tag.warn{ border-color: rgba(255,191,60,.55); color: rgba(255,191,60,.95); }
+    .tag.danger{ border-color: rgba(255,91,110,.65); color: rgba(255,91,110,.95); }
+    .list{ margin: 10px 0 0; padding-left: 18px; color: var(--text); }
+    .list li{ margin: 7px 0; color: var(--muted); }
+    .tiny{ font-size: 12px; color: var(--muted); }
+    .footer-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px; }
+    .offline{ font-size: 12px; color: var(--muted); display:flex; align-items:center; gap:8px; }
+    .dot{ width:10px; height:10px; border-radius:50%; background: var(--warn); box-shadow: 0 0 0 3px rgba(255,191,60,.12); }
+    .dot.ok{ background: var(--ok); box-shadow: 0 0 0 3px rgba(53,208,127,.12); }
+    .dot.bad{ background: var(--danger); box-shadow: 0 0 0 3px rgba(255,91,110,.12); }
+
+    dialog{
+      width: min(720px, 96vw);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(16,23,35,.98), rgba(14,21,32,.98));
+      color: var(--text);
+      box-shadow: var(--shadow);
+      padding: 0;
+    }
+    dialog::backdrop{ background: rgba(0,0,0,.55); }
+    .modal-head{ padding: 14px; display:flex; justify-content:space-between; align-items:center; }
+    .modal-body{ padding: 0 14px 14px; }
+    .modal-body h3{ margin: 6px 0 10px; font-size: 15px; }
+    .modal-body ul{ margin: 0; padding-left: 18px; color: var(--muted); }
+    .modal-body li{ margin: 8px 0; }
+
+    /* Scroll spacing for mobile */
+    #resultCard{ scroll-margin-top: 14px; }
+
+    /* Highlight result after calculation */
+    @keyframes resultGlow {
+      0%   { box-shadow: 0 0 0 rgba(74,163,255,0); }
+      30%  { box-shadow: 0 0 18px rgba(74,163,255,.45); }
+      100% { box-shadow: 0 0 0 rgba(74,163,255,0); }
+    }
+    .result.highlight { animation: resultGlow 1.2s ease-out; }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <span>🩺</span>
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span>Health Helper</span>
+          <span class="badge" id="modeBadge">Offline-first</span>
+        </div>
+        <div class="tiny" id="subline">Symptom checker + urgency guidance (not a medical diagnosis).</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="langBtn" title="Language">EN/FR</button>
+      <button class="btn" id="aboutBtn">About</button>
+    </div>
+  </div>
+
+  <h1 id="titleText">Check symptoms safely</h1>
+  <p id="leadText">Select age group, symptoms, and danger signs. The app gives possible explanations and what to do next.</p>
+</header>
+
+<main>
+  <div class="grid">
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="offline">
+          <span class="dot" id="netDot"></span>
+          <span id="netText">Checking connection…</span>
+        </div>
+        <button class="btn" id="updateBtn" title="Optional: update symptom library when online">Update library</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <div style="flex:1;min-width:180px">
+          <div class="field">
+            <label id="lblAge">Age group</label>
+            <select id="ageGroup">
+              <option value="adult">Adult (≥15)</option>
+              <option value="child">Child (2–14)</option>
+              <option value="infant">Infant (0–23 months)</option>
+            </select>
+          </div>
+        </div>
+        <div style="flex:1;min-width:180px">
+          <div class="field">
+            <label id="lblPreg">Pregnancy (optional)</label>
+            <select id="pregnancy">
+              <option value="no">No / Not applicable</option>
+              <option value="yes">Pregnant</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="lblTemp">Temperature (°C) (optional)</label>
+        <input type="number" id="tempC" min="30" max="45" step="0.1" placeholder="e.g., 38.5" />
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <b id="symTitle">Symptoms</b>
+          <div class="tiny" id="symHint">Select all that apply.</div>
+        </div>
+        <button class="btn" id="clearBtn">Clear</button>
+      </div>
+
+      <div class="symptoms" id="symptomsBox"></div>
+
+      <div class="divider"></div>
+
+      <b id="dangerTitle">Danger signs (seek urgent care)</b>
+      <div class="tiny" id="dangerHint">If any is true, the app will recommend urgent help.</div>
+      <div class="symptoms" id="dangersBox"></div>
+
+      <div class="footer-actions">
+        <button class="btn primary" id="checkBtn">Get guidance</button>
+        <button class="btn" id="saveBtn">Save note</button>
+        <button class="btn" id="historyBtn">History</button>
+      </div>
+
+      <p class="tiny" id="privacyText">Privacy: everything stays on this device unless you choose to share it.</p>
+    </section>
+
+    <section class="card result" id="resultCard">
+      <h2 id="resTitle">Result</h2>
+      <p class="tiny" id="emptyHint">👈 Select symptoms and press “Get guidance” to see results here.</p>
+
+      <div id="triageTags"></div>
+      <div class="divider"></div>
+
+      <b id="possibleTitle">Possible explanations (not a diagnosis)</b>
+      <ol class="list" id="possibleList"></ol>
+
+      <div class="divider"></div>
+
+      <b id="nextTitle">What to do next</b>
+      <ul class="list" id="nextList"></ul>
+
+      <div class="divider"></div>
+
+      <div class="tiny" id="disclaimer">
+        This tool does not diagnose or treat. If you feel unsafe or symptoms are severe, seek medical care immediately.
+      </div>
+
+      <div class="footer-actions">
+        <button class="btn danger" id="emergencyBtn">Emergency info</button>
+        <button class="btn" id="shareBtn">Share summary</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<dialog id="aboutModal">
+  <div class="modal-head">
+    <b id="aboutTitle">About</b>
+    <button class="btn" id="closeAbout">Close</button>
+  </div>
+  <div class="modal-body">
+    <h3 id="aboutH">What this app is</h3>
+    <ul id="aboutList">
+      <li>Offline symptom checker and triage guidance.</li>
+      <li>Designed for low-connectivity settings.</li>
+      <li>Not a medical device. Not a diagnosis.</li>
+    </ul>
+    <p class="tiny" id="aboutTiny">Tip: You can install this app on Android from the browser menu → “Add to Home screen”.</p>
+  </div>
+</dialog>
+
+<dialog id="historyModal">
+  <div class="modal-head">
+    <b id="histTitle">History</b>
+    <button class="btn" id="closeHistory">Close</button>
+  </div>
+  <div class="modal-body">
+    <p class="tiny" id="histTiny">Saved notes are stored on your device.</p>
+    <div id="histBox"></div>
+    <div class="footer-actions">
+      <button class="btn danger" id="clearHistoryBtn">Clear history</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const $ = (id)=>document.getElementById(id);
+
+const STORAGE = { lang:"hh_lang", lib:"hh_symptom_library_v1", history:"hh_history_v1" };
+
+const i18n = {
+  en: {
+    titleText:"Check symptoms safely",
+    leadText:"Select age group, symptoms, and danger signs. The app gives possible explanations and what to do next.",
+    lblAge:"Age group", lblPreg:"Pregnancy (optional)", lblTemp:"Temperature (°C) (optional)",
+    symTitle:"Symptoms", symHint:"Select all that apply.",
+    dangerTitle:"Danger signs (seek urgent care)", dangerHint:"If any is true, the app will recommend urgent help.",
+    clearBtn:"Clear", checkBtn:"Get guidance", saveBtn:"Save note", historyBtn:"History",
+    privacyText:"Privacy: everything stays on this device unless you choose to share it.",
+    resTitle:"Result", possibleTitle:"Possible explanations (not a diagnosis)", nextTitle:"What to do next",
+    disclaimer:"This tool does not diagnose or treat. If you feel unsafe or symptoms are severe, seek medical care immediately.",
+    emergencyBtn:"Emergency info", shareBtn:"Share summary",
+    aboutBtn:"About", aboutTitle:"About", aboutH:"What this app is",
+    aboutList:[
+      "Offline symptom checker and triage guidance.",
+      "Designed for low-connectivity settings.",
+      "Not a medical device. Not a diagnosis."
+    ],
+    aboutTiny:"Tip: Install on Android: browser menu → “Add to Home screen”.",
+    close:"Close",
+    histTitle:"History", histTiny:"Saved notes are stored on your device.", clearHistoryBtn:"Clear history",
+    updateBtn:"Update library", modeBadge:"Offline-first",
+    net_online:"Online", net_offline:"Offline", net_checking:"Checking connection…",
+    tags:{ selfcare:"Self-care", clinic:"See clinic soon", urgent:"Urgent care", emergency:"Emergency" },
+    emergencyInfo:[
+      "If severe breathing trouble, fainting, heavy bleeding, seizure, or severe chest pain: seek emergency help now.",
+      "If you cannot access emergency services: go to the nearest hospital/clinic or call local emergency numbers.",
+      "For children/infants: urgent evaluation is safer when in doubt."
+    ],
+    saved:"Saved.",
+    nothingToSave:"Nothing to save yet. Run “Get guidance” first.",
+    copied:"Copied / ready to share.",
+    update_ok:"Library updated.",
+    update_fail:"Update failed (offline or server not available). Using local library."
+  },
+  fr: {
+    titleText:"Vérifier les symptômes en toute sécurité",
+    leadText:"Choisissez l’âge, les symptômes et les signes de danger. L’app donne des pistes possibles et l’urgence à suivre.",
+    lblAge:"Groupe d’âge", lblPreg:"Grossesse (optionnel)", lblTemp:"Température (°C) (optionnel)",
+    symTitle:"Symptômes", symHint:"Sélectionnez tout ce qui s’applique.",
+    dangerTitle:"Signes de danger (urgence)", dangerHint:"Si un signe est présent, l’app recommandera une aide urgente.",
+    clearBtn:"Effacer", checkBtn:"Obtenir une orientation", saveBtn:"Enregistrer une note", historyBtn:"Historique",
+    privacyText:"Confidentialité : tout reste sur cet appareil sauf si vous décidez de partager.",
+    resTitle:"Résultat", possibleTitle:"Pistes possibles (pas un diagnostic)", nextTitle:"Que faire maintenant",
+    disclaimer:"Cet outil ne diagnostique ni ne traite. Si vous vous sentez en danger ou si c’est grave, consultez immédiatement.",
+    emergencyBtn:"Infos urgence", shareBtn:"Partager le résumé",
+    aboutBtn:"À propos", aboutTitle:"À propos", aboutH:"Ce que fait cette application",
+    aboutList:[
+      "Outil hors-ligne d’orientation et de triage.",
+      "Conçu pour les contextes à faible connectivité.",
+      "Pas un dispositif médical. Pas un diagnostic."
+    ],
+    aboutTiny:"Astuce : installer sur Android : menu du navigateur → “Ajouter à l’écran d’accueil”.",
+    close:"Fermer",
+    histTitle:"Historique", histTiny:"Les notes sont stockées sur votre appareil.", clearHistoryBtn:"Vider l’historique",
+    updateBtn:"Mettre à jour la base", modeBadge:"Hors-ligne d’abord",
+    net_online:"En ligne", net_offline:"Hors ligne", net_checking:"Vérification de la connexion…",
+    tags:{ selfcare:"Auto-soins", clinic:"Consulter bientôt", urgent:"Urgence", emergency:"Extrême urgence" },
+    emergencyInfo:[
+      "Si difficulté respiratoire sévère, évanouissement, saignement important, convulsion, ou douleur thoracique forte : urgence immédiate.",
+      "Si l’accès est difficile : allez au centre de santé/hôpital le plus proche ou appelez les numéros d’urgence locaux.",
+      "Chez l’enfant/le bébé : en cas de doute, une évaluation urgente est plus sûre."
+    ],
+    saved:"Enregistré.",
+    nothingToSave:"Rien à enregistrer. Lancez d’abord “Obtenir une orientation”.",
+    copied:"Copié / prêt à partager.",
+    update_ok:"Base mise à jour.",
+    update_fail:"Échec de mise à jour (hors ligne ou serveur indisponible). Base locale utilisée."
+  }
+};
+
+const DEFAULT_LIBRARY = {
+  version: 1,
+  updatedAt: "2026-02-12",
+  symptoms: [
+    { id:"fever", en:"Fever", fr:"Fièvre", hint_en:"Feeling hot or measured high temperature", hint_fr:"Sensation de chaleur ou température élevée" },
+    { id:"cough", en:"Cough", fr:"Toux", hint_en:"Dry or wet cough", hint_fr:"Toux sèche ou grasse" },
+    { id:"sore_throat", en:"Sore throat", fr:"Mal de gorge", hint_en:"Pain when swallowing", hint_fr:"Douleur en avalant" },
+    { id:"headache", en:"Headache", fr:"Mal de tête", hint_en:"Moderate or strong", hint_fr:"Modéré ou fort" },
+    { id:"diarrhea", en:"Diarrhea", fr:"Diarrhée", hint_en:"Loose stools", hint_fr:"Selles liquides" },
+    { id:"vomiting", en:"Vomiting", fr:"Vomissements", hint_en:"Throwing up", hint_fr:"Rejets" },
+    { id:"abdominal_pain", en:"Belly pain", fr:"Douleur abdominale", hint_en:"Stomach or lower belly pain", hint_fr:"Douleur ventre/abdomen" },
+    { id:"chest_pain", en:"Chest pain", fr:"Douleur thoracique", hint_en:"Pressure/tightness/pain", hint_fr:"Oppression/serrement/douleur" },
+    { id:"breath_short", en:"Shortness of breath", fr:"Essoufflement", hint_en:"Hard to breathe", hint_fr:"Difficulté à respirer" },
+    { id:"rash", en:"Rash", fr:"Éruption cutanée", hint_en:"New skin rash", hint_fr:"Nouvelle éruption" },
+    { id:"joint_pain", en:"Joint pain", fr:"Douleurs articulaires", hint_en:"Aches in joints", hint_fr:"Douleurs des articulations" },
+    { id:"fatigue", en:"Severe fatigue", fr:"Fatigue importante", hint_en:"Extreme tiredness", hint_fr:"Épuisement" },
+    { id:"urination_pain", en:"Pain when urinating", fr:"Douleur en urinant", hint_en:"Burning/pain", hint_fr:"Brûlure/douleur" }
+  ],
+  dangers: [
+    { id:"cannot_breathe", en:"Severe trouble breathing", fr:"Grande difficulté à respirer" },
+    { id:"blue_lips", en:"Blue lips/face", fr:"Lèvres/visage bleus" },
+    { id:"seizure", en:"Seizure / convulsions", fr:"Convulsions" },
+    { id:"fainting", en:"Fainting / not waking up", fr:"Évanouissement / ne se réveille pas" },
+    { id:"heavy_bleeding", en:"Heavy bleeding", fr:"Saignement important" },
+    { id:"severe_chest_pain", en:"Severe chest pain", fr:"Douleur thoracique sévère" },
+    { id:"stiff_neck_confusion", en:"Confusion + stiff neck", fr:"Confusion + nuque raide" },
+    { id:"infant_not_drinking", en:"Infant not feeding/drinking", fr:"Bébé ne boit/ne tète pas" }
+  ],
+  conditions: [
+    { id:"resp_infection", en:"Common respiratory infection (cold/flu-like illness)", fr:"Infection respiratoire courante (rhume/grippe)",
+      when:{ any:["cough","sore_throat"], optional:["fever","headache","fatigue"] } },
+    { id:"gastro", en:"Gastroenteritis / stomach infection", fr:"Gastro-entérite / infection digestive",
+      when:{ any:["diarrhea","vomiting","abdominal_pain"], optional:["fever","fatigue"] } },
+    { id:"uti", en:"Urinary tract infection (possible)", fr:"Infection urinaire (possible)",
+      when:{ any:["urination_pain"], optional:["fever","abdominal_pain"] } },
+    { id:"malaria_like", en:"Fever illness needing testing (e.g., malaria where common)", fr:"Fièvre nécessitant un test (ex. paludisme en zone endémique)",
+      when:{ all:["fever","fatigue"], optional:["headache","joint_pain","vomiting"] } },
+    { id:"skin_allergy", en:"Allergic reaction / skin condition (possible)", fr:"Réaction allergique / problème cutané (possible)",
+      when:{ any:["rash"], optional:["fever"] } }
+  ]
+};
+
+let lang = localStorage.getItem(STORAGE.lang) || "en";
+let lastResult = null;
+
+function t(key){ return (i18n[lang] || i18n.en)[key]; }
+
+function setLang(next){
+  lang = next;
+  localStorage.setItem(STORAGE.lang, lang);
+  renderText();
+  renderSymptoms();
+}
+
+function renderText(){
+  $("titleText").textContent = t("titleText");
+  $("leadText").textContent = t("leadText");
+  $("lblAge").textContent = t("lblAge");
+  $("lblPreg").textContent = t("lblPreg");
+  $("lblTemp").textContent = t("lblTemp");
+  $("symTitle").textContent = t("symTitle");
+  $("symHint").textContent = t("symHint");
+  $("dangerTitle").textContent = t("dangerTitle");
+  $("dangerHint").textContent = t("dangerHint");
+  $("clearBtn").textContent = t("clearBtn");
+  $("checkBtn").textContent = t("checkBtn");
+  $("saveBtn").textContent = t("saveBtn");
+  $("historyBtn").textContent = t("historyBtn");
+  $("privacyText").textContent = t("privacyText");
+  $("resTitle").textContent = t("resTitle");
+  $("possibleTitle").textContent = t("possibleTitle");
+  $("nextTitle").textContent = t("nextTitle");
+  $("disclaimer").textContent = t("disclaimer");
+  $("emergencyBtn").textContent = t("emergencyBtn");
+  $("shareBtn").textContent = t("shareBtn");
+  $("aboutBtn").textContent = t("aboutBtn");
+  $("aboutTitle").textContent = t("aboutTitle");
+  $("aboutH").textContent = t("aboutH");
+
+  const aboutList = $("aboutList");
+  aboutList.innerHTML = "";
+  t("aboutList").forEach(li=>{
+    const el = document.createElement("li");
+    el.textContent = li;
+    aboutList.appendChild(el);
+  });
+
+  $("aboutTiny").textContent = t("aboutTiny");
+  $("closeAbout").textContent = t("close");
+  $("histTitle").textContent = t("histTitle");
+  $("histTiny").textContent = t("histTiny");
+  $("closeHistory").textContent = t("close");
+  $("clearHistoryBtn").textContent = t("clearHistoryBtn");
+  $("updateBtn").textContent = t("updateBtn");
+  $("modeBadge").textContent = t("modeBadge");
+}
+
+function loadLibrary(){
+  try{
+    const raw = localStorage.getItem(STORAGE.lib);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  localStorage.setItem(STORAGE.lib, JSON.stringify(DEFAULT_LIBRARY));
+  return DEFAULT_LIBRARY;
+}
+function saveLibrary(lib){ localStorage.setItem(STORAGE.lib, JSON.stringify(lib)); }
+let LIB = loadLibrary();
+
+function renderSymptoms(){
+  const symBox = $("symptomsBox");
+  const dangerBox = $("dangersBox");
+  symBox.innerHTML = "";
+  dangerBox.innerHTML = "";
+
+  const makePill = (item, groupName)=>{
+    const wrap = document.createElement("label");
+    wrap.className = "pill";
+    wrap.innerHTML = `
+      <input type="checkbox" data-group="${groupName}" value="${item.id}">
+      <div>
+        <b>${lang==="fr"?item.fr:item.en}</b>
+        ${item.hint_en ? `<span>${lang==="fr"?item.hint_fr:item.hint_en}</span>` : ""}
+      </div>
+    `;
+    return wrap;
+  };
+
+  LIB.symptoms.forEach(s => symBox.appendChild(makePill(s, "sym")));
+  LIB.dangers.forEach(d => dangerBox.appendChild(makePill(d, "danger")));
+}
+
+function getChecked(group){
+  return [...document.querySelectorAll(`input[type="checkbox"][data-group="${group}"]:checked`)].map(x=>x.value);
+}
+
+function triageScore({ageGroup, pregnancy, tempC, symptoms, dangers}){
+  if(dangers.length>0) return 3;
+  let score = 0;
+  const temp = Number.isFinite(tempC) ? tempC : null;
+  const has = (id)=>symptoms.includes(id);
+
+  if(has("chest_pain") || has("breath_short")) score = Math.max(score, 2);
+  if(temp !== null){
+    if(temp >= 40.0) score = Math.max(score, 2);
+    if(ageGroup === "infant" && temp >= 38.0) score = Math.max(score, 2);
+    if(temp >= 38.0 && (has("vomiting") || has("diarrhea"))) score = Math.max(score, 1);
+  }
+  if(ageGroup === "infant" && (has("vomiting") || has("diarrhea"))) score = Math.max(score, 2);
+  if(pregnancy === "yes" && (has("fever") || has("urination_pain") || has("abdominal_pain"))) score = Math.max(score, 2);
+  if(symptoms.length >= 5) score = Math.max(score, 1);
+
+  return score;
+}
+
+function matchConditions(symptoms){
+  const has = (id)=>symptoms.includes(id);
+  const matches = [];
+
+  for(const c of LIB.conditions){
+    let ok = true;
+
+    if(c.when?.all){
+      for(const id of c.when.all) if(!has(id)) ok = false;
+    }
+    if(!ok) continue;
+
+    if(c.when?.any){
+      let anyOk = false;
+      for(const id of c.when.any) if(has(id)) anyOk = true;
+      if(!anyOk) ok = false;
+    }
+    if(!ok) continue;
+
+    let score = 0;
+    if(c.when?.all) score += c.when.all.length * 2;
+    if(c.when?.any) score += 2;
+    if(c.when?.optional){
+      for(const id of c.when.optional) if(has(id)) score += 1;
+    }
+    matches.push({c, score});
+  }
+
+  matches.sort((a,b)=>b.score-a.score);
+  return matches.slice(0, 5);
+}
+
+function tagHtml(level){
+  const labels = i18n[lang].tags;
+  if(level===3) return `<span class="tag danger">${labels.emergency}</span>`;
+  if(level===2) return `<span class="tag warn">${labels.urgent}</span>`;
+  if(level===1) return `<span class="tag warn">${labels.clinic}</span>`;
+  return `<span class="tag ok">${labels.selfcare}</span>`;
+}
+
+function buildNextSteps(level, {ageGroup, pregnancy, tempC, symptoms}){
+  const steps = [];
+  const temp = Number.isFinite(tempC) ? tempC : null;
+  const has = (id)=>symptoms.includes(id);
+
+  if(level===3){
+    steps.push(...i18n[lang].emergencyInfo);
+    return steps;
+  }
+
+  if(level===2){
+    steps.push(lang==="fr"
+      ? "Consultez d’urgence (aujourd’hui) dans un centre de santé, surtout si l’état s’aggrave."
+      : "Seek urgent evaluation (today), especially if symptoms worsen."
+    );
+  } else if(level===1){
+    steps.push(lang==="fr"
+      ? "Consultez un centre de santé bientôt (24–72h), surtout si pas d’amélioration."
+      : "See a clinic soon (24–72h), especially if not improving."
+    );
+  } else {
+    steps.push(lang==="fr"
+      ? "Surveillez et reposez-vous. Si aggravation ou inquiétude, consultez."
+      : "Monitor and rest. If worsening or worried, seek care."
+    );
+  }
+
+  steps.push(lang==="fr" ? "Hydratez-vous (petites gorgées fréquentes si nausées)." : "Stay hydrated (small frequent sips if nauseated).");
+  if(has("diarrhea") || has("vomiting")){
+    steps.push(lang==="fr"
+      ? "Surveillez les signes de déshydratation (bouche sèche, peu d’urine, grande faiblesse)."
+      : "Watch for dehydration signs (dry mouth, little urine, severe weakness)."
+    );
+  }
+  if(temp !== null && temp >= 38){
+    steps.push(lang==="fr"
+      ? "Si la fièvre dure > 48h ou devient très élevée, consultez."
+      : "If fever lasts >48h or becomes very high, seek care."
+    );
+  }
+  if(pregnancy==="yes"){
+    steps.push(lang==="fr"
+      ? "Grossesse : prudence. Une fièvre, douleur urinaire ou douleur abdominale mérite une consultation rapide."
+      : "Pregnancy: be cautious. Fever, urinary pain, or belly pain should be checked promptly."
+    );
+  }
+  if(ageGroup==="infant"){
+    steps.push(lang==="fr" ? "Bébé : en cas de doute, consultez plus tôt." : "Infant: when in doubt, seek care sooner.");
+  }
+
+  return steps;
+}
+
+function renderResult(res){
+  $("triageTags").innerHTML = tagHtml(res.level);
+
+  const possibleList = $("possibleList");
+  possibleList.innerHTML = "";
+
+  if(res.matches.length === 0){
+    const li = document.createElement("li");
+    li.textContent = (lang==="fr")
+      ? "Aucune piste forte avec les informations sélectionnées. Ajoutez/retirez des symptômes ou consultez."
+      : "No strong match with selected info. Adjust symptoms or seek care.";
+    possibleList.appendChild(li);
+  } else {
+    for(const m of res.matches){
+      const li = document.createElement("li");
+      li.textContent = (lang==="fr" ? m.c.fr : m.c.en);
+      possibleList.appendChild(li);
+    }
+  }
+
+  const nextList = $("nextList");
+  nextList.innerHTML = "";
+  res.nextSteps.forEach(s=>{
+    const li = document.createElement("li");
+    li.textContent = s;
+    nextList.appendChild(li);
+  });
+
+  // Hide hint once there is a result
+  const hint = $("emptyHint");
+  if(hint) hint.style.display = "none";
+}
+
+function buildSummary(res){
+  const ageGroup = $("ageGroup").value;
+  const pregnancy = $("pregnancy").value;
+  const temp = $("tempC").value.trim();
+  const symptoms = getChecked("sym");
+  const dangers = getChecked("danger");
+
+  const labels = i18n[lang].tags;
+  const levelName = res.level===3?labels.emergency : res.level===2?labels.urgent : res.level===1?labels.clinic : labels.selfcare;
+
+  const symNames = symptoms.map(id=>{
+    const s = LIB.symptoms.find(x=>x.id===id);
+    return s ? (lang==="fr"?s.fr:s.en) : id;
+  });
+
+  const dangerNames = dangers.map(id=>{
+    const d = LIB.dangers.find(x=>x.id===id);
+    return d ? (lang==="fr"?d.fr:d.en) : id;
+  });
+
+  return [
+    `Health Helper (${lang.toUpperCase()}) — ${new Date().toLocaleString()}`,
+    `Age: ${ageGroup} | Pregnancy: ${pregnancy} | TempC: ${temp || "-"}`,
+    `Urgency: ${levelName}`,
+    `Symptoms: ${symNames.join(", ") || "-"}`,
+    `Danger signs: ${dangerNames.join(", ") || "-"}`,
+    `Possible explanations: ${res.matches.map(m=>lang==="fr"?m.c.fr:m.c.en).join("; ") || "-"}`,
+    `Next steps: ${res.nextSteps.join(" | ")}`,
+    (lang==="fr"
+      ? "Note: Pas un diagnostic. Si c’est grave ou inquiétant, consultez."
+      : "Note: Not a diagnosis. If severe or worried, seek medical care.")
+  ].join("\n");
+}
+
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE.history) || "[]"); }
+  catch(e){ return []; }
+}
+function saveHistory(arr){ localStorage.setItem(STORAGE.history, JSON.stringify(arr)); }
+
+function renderHistory(){
+  const box = $("histBox");
+  const items = loadHistory();
+
+  if(items.length===0){
+    box.innerHTML = `<p class="tiny">${lang==="fr" ? "Aucun élément." : "No items yet."}</p>`;
+    return;
+  }
+  box.innerHTML = "";
+  items.slice().reverse().forEach((it)=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.margin = "10px 0";
+    card.innerHTML = `
+      <div class="tiny">${it.when}</div>
+      <pre style="white-space:pre-wrap;margin:8px 0 0;color:var(--muted)">${it.text}</pre>
+      <div class="footer-actions"><button class="btn" data-copy="1">Copy</button></div>
+    `;
+    card.querySelector("[data-copy]").onclick = async ()=>{
+      await navigator.clipboard.writeText(it.text);
+      alert(t("copied"));
+    };
+    box.appendChild(card);
+  });
+}
+
+function clearAll(){
+  document.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);
+  $("tempC").value = "";
+  lastResult = null;
+  $("triageTags").innerHTML = "";
+  $("possibleList").innerHTML = "";
+  $("nextList").innerHTML = "";
+  const hint = $("emptyHint");
+  if(hint) hint.style.display = "block";
+}
+
+async function updateLibrary(){
+  try{
+    const res = await fetch("data/update.json", { cache: "no-store" });
+    if(!res.ok) throw new Error("bad status");
+    const lib = await res.json();
+    if(!lib || !lib.symptoms || !lib.dangers || !lib.conditions) throw new Error("invalid library");
+    LIB = lib;
+    saveLibrary(LIB);
+    renderSymptoms();
+    alert(t("update_ok"));
+  }catch(e){
+    alert(t("update_fail"));
+  }
+}
+
+function updateNetworkUI(){
+  const online = navigator.onLine;
+  $("netDot").className = "dot " + (online ? "ok" : "bad");
+  $("netText").textContent = online ? t("net_online") : t("net_offline");
+}
+
+function init(){
+  renderText();
+  renderSymptoms();
+
+  $("langBtn").onclick = ()=> setLang(lang==="en" ? "fr" : "en");
+  $("aboutBtn").onclick = ()=> $("aboutModal").showModal();
+  $("closeAbout").onclick = ()=> $("aboutModal").close();
+
+  $("historyBtn").onclick = ()=> { renderHistory(); $("historyModal").showModal(); };
+  $("closeHistory").onclick = ()=> $("historyModal").close();
+  $("clearHistoryBtn").onclick = ()=>{ saveHistory([]); renderHistory(); };
+
+  $("clearBtn").onclick = clearAll;
+  $("updateBtn").onclick = updateLibrary;
+
+  $("checkBtn").onclick = ()=>{
+    const ageGroup = $("ageGroup").value;
+    const pregnancy = $("pregnancy").value;
+    const tempRaw = $("tempC").value.trim();
+    const tempC = tempRaw ? Number(tempRaw) : NaN;
+
+    const symptoms = getChecked("sym");
+    const dangers = getChecked("danger");
+
+    const level = triageScore({ageGroup, pregnancy, tempC, symptoms, dangers});
+    const matches = matchConditions(symptoms);
+    const nextSteps = buildNextSteps(level, {ageGroup, pregnancy, tempC, symptoms});
+
+    lastResult = { level, matches, nextSteps };
+    renderResult(lastResult);
+
+    // Scroll + highlight (NO duplicate const)
+    const card = $("resultCard");
+    card.scrollIntoView({ behavior:"smooth", block:"start", inline:"nearest" });
+
+    card.classList.remove("highlight");
+    void card.offsetWidth; // reflow
+    card.classList.add("highlight");
+  };
+
+  $("saveBtn").onclick = ()=>{
+    if(!lastResult){ alert(t("nothingToSave")); return; }
+    const text = buildSummary(lastResult);
+    const items = loadHistory();
+    items.push({ when: new Date().toLocaleString(), text });
+    saveHistory(items);
+    alert(t("saved"));
+  };
+
+  $("shareBtn").onclick = async ()=>{
+    if(!lastResult){ alert(t("nothingToSave")); return; }
+    const text = buildSummary(lastResult);
+    try{
+      if(navigator.share) await navigator.share({ title:"Health Helper", text });
+      else { await navigator.clipboard.writeText(text); alert(t("copied")); }
+    }catch(e){}
+  };
+
+  $("emergencyBtn").onclick = ()=> alert(i18n[lang].emergencyInfo.join("\n\n"));
+
+  $("netText").textContent = t("net_checking");
+  updateNetworkUI();
+  window.addEventListener("online", updateNetworkUI);
+  window.addEventListener("offline", updateNetworkUI);
+
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+}
+init();
+</script>
+</body>
+</html>
